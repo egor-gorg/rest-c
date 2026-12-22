@@ -1,0 +1,55 @@
+PASS health
+PASS frontend served
+PASS guest counters
+PASS guest history
+PASS register
+PASS duplicate registration
+PASS invalid credentials
+PASS profile
+PASS refresh
+PASS guest cannot calculate
+PASS control 1, HTTP
+PASS control 1, response
+PASS control 2
+PASS demo calc
+PASS only individual calculation history
+PASS only demo calculation history
+PASS admin personal history isolation
+PASS limit lower bound
+PASS invalid limit
+PASS validation status and message
+PASS failed calc not saved
+PASS failed validation counter
+PASS duplicate key
+PASS missing key
+PASS string number
+PASS malformed JSON
+PASS NaN
+PASS negative revenue
+PASS fractional life
+PASS excessively long token
+PASS guest denied users
+PASS user denied users
+PASS admin users
+PASS guest denied stats
+PASS user denied stats
+PASS admin logs with datetime
+PASS guest denied original tests
+PASS user denied original tests
+PASS 20 original self-tests
+PASS guest denied variant tests
+PASS user denied variant tests
+PASS admin 20 variant self-tests
+PASS owner 20 variant self-tests
+PASS admin cannot change owner password
+PASS admin cannot change other admin password
+PASS admin cannot delete other admin
+PASS owner1 protected from deletion
+PASS owner can delete admin fixture
+PASS admin can change user password
+PASS password change revokes old session
+PASS user can change own password
+PASS admin can delete user fixture
+PASS logout
+PASS revoked session
+HTTP integration: 54/54

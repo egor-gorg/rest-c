@@ -49,6 +49,7 @@ namespace Example {
             vector<double> d;
             string err;
             if (!parse(req.body, d, err)) {
+                write_log("VALIDATION", "works/calc: " + err);
                 JObj o; o.str("error", err);
                 res.status = 400;
                 res.set_content(o.str(), "application/json");
@@ -96,15 +97,15 @@ namespace Example {
 
             int limit = MAX_HISTORY_LIMIT;
             if (req.has_param("limit")) {
-                try { limit = min(stoi(req.get_param_value("limit")), limit); }
-                catch (...) {}
+                try { limit = clamp(stoi(req.get_param_value("limit")), 1, limit); }
+                catch (...) { res.status = 400; return; }
             }
 
             JArr arr;
             for (auto& r : db_all(
                 "SELECT id,datetime,input_json,result_json FROM works "
-                "WHERE user_id=" + to_string(uid) +
-                " ORDER BY id DESC LIMIT " + to_string(limit) + ";")) {
+                "WHERE user_id=? AND result_json LIKE '%\"std_deviation\"%' "
+                "ORDER BY id DESC LIMIT ?;", {to_string(uid), to_string(limit)})) {
                 JObj o;
                 o.int_("id", stoll(r[0]));
                 o.str("datetime", r[1]);

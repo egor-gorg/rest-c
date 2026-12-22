@@ -45,3 +45,8 @@ rules.ninja
 data/users.txt
 build.ninja
 data/rest.db
+
+# Local-only artifacts
+.DS_Store
+__pycache__/
+/rest_server

@@ -1,0 +1,7 @@
+Control example 1
+{"ip_value":"Стоимость ИС: 278622.83","royalty_rate":"Ставка роялти: 15.0%","valuation_period":"Период оценки: 5 лет","npv":"Чистая приведенная стоимость: 398032.61"}
+HTTP 200
+
+Invalid risk
+{"error":"risk_factor must be in [0.1, 1]"}
+HTTP 400

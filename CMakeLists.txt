@@ -12,6 +12,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # ----------------------------------------------------------------------------
 file(GLOB_RECURSE SOURCES "main.cpp" "src/**/*.hpp" "src/**/*.cpp")
 add_executable(rest_server ${SOURCES})
+if(MSVC)
+    target_compile_options(rest_server PRIVATE /utf-8)
+endif()
 
 # ----------------------------------------------------------------------------
 # Многопоточность (используется httplib.h)

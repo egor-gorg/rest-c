@@ -227,7 +227,7 @@
 
   <div class="section open">
     <header onclick="toggleSection(this)">
-      <span>Индивидуальное задание</span><span class="arrow">▶</span>
+      <span>Вариант 111: оценка стоимости ИС</span><span class="arrow">▶</span>
     </header>
     <div class="items">
       <button onclick="loadPreset('calc-ind')"><span class="method-tag post">POST</span>Расчёт по своему варианту</button>
@@ -256,6 +256,7 @@
       <button onclick="loadPreset('users-del')"><span class="method-tag delete">DELETE</span>Удалить пользователя</button>
       <button onclick="loadPreset('admin-stats')"><span class="method-tag get">GET</span>Системный журнал (логи)</button>
       <button onclick="loadPreset('run-tests')"><span class="method-tag get">GET</span>Запустить встроенные тесты</button>
+      <button onclick="loadPreset('run-tests-ind')"><span class="method-tag get">GET</span>Автотесты варианта 111 (20)</button>
     </div>
   </div>
 </aside>
@@ -311,7 +312,7 @@ Content-Type: application/json</textarea>
 </main>
 
 <script>
-const BASE = "http://localhost:8080";
+const BASE = location.protocol === "file:" ? "http://localhost:8080" : location.origin;
 const API  = BASE + "/api/v1.1";
 
 let token = localStorage.getItem("token") || "";
@@ -352,11 +353,11 @@ const PRESETS = {
   "calc-ind": {
     method: "POST", url: API + "/works/calc-individual",
     body: JSON.stringify({
-      marketing_spend: 10000.0,
-      attributed_revenue: 25000.0,
-      agency_fee: 1500.0,
-      production_cost: 500.0,
-      period_days: 30
+      additional_revenue: 1000000,
+      useful_life: 5,
+      royalty_rate: 0.15,
+      discount_rate: 0.1,
+      risk_factor: 0.3
     }, null, 2)
   },
   "works-hist-ind": {
@@ -375,7 +376,8 @@ const PRESETS = {
     body: JSON.stringify({username: "alice"}, null, 2)
   },
   "admin-stats": { method: "GET", url: API + "/admin/stats", body: "" },
-  "run-tests":   { method: "GET", url: API + "/admin/run-tests", body: "" }
+  "run-tests":   { method: "GET", url: API + "/admin/run-tests", body: "" },
+  "run-tests-ind": { method: "GET", url: API + "/admin/run-tests-individual", body: "" }
 };
 
 function loadPreset(name) {
@@ -435,7 +437,7 @@ function copyField(elementId, btn) {
 }
 
 function buildCurl(method, url, body, token) {
-  const parts = [`curl.exe -X ${method} "${url}"`];
+  const parts = [`curl -X ${method} "${url}"`];
   parts.push(`-H "Content-Type: application/json"`);
   if (token) parts.push(`-H "Authorization: Bearer ${token}"`);
   if (body && method !== "GET") {
@@ -517,14 +519,18 @@ function addHistory(method, url, status, curlCmd) {
   const details = document.createElement("div");
   details.className = "curl-details";
   details.style.display = "none";
-  details.innerHTML = `<pre>${curlCmd.replace(/</g, "&lt;")}</pre>`;
+  const pre = document.createElement("pre");
+  pre.textContent = curlCmd;
+  details.appendChild(pre);
 
   const row = document.createElement("div");
-  row.innerHTML =
-    `<span class="ts">${ts}</span>` +
-    `<span class="method">${method}</span>` +
-    `<span class="url">${url}</span>` +
-    `<span class="code ${codeCls}">→ ${status}</span>`;
+  for (const [cls, value] of [["ts", ts], ["method", method],
+       ["url", url], ["code " + codeCls, "→ " + status]]) {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = value;
+    row.appendChild(span);
+  }
 
   const curlBtn = document.createElement("button");
   curlBtn.className = "copy-line";

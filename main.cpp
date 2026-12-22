@@ -14,6 +14,8 @@
 
 #include <iostream>
 #include <exception>
+#include <fstream>
+#include <iterator>
 
 int main() {
     // ---- 1. Инициализация ----
@@ -36,6 +38,7 @@ int main() {
 
     // ---- 5. Единый формат ошибок ----
     svr.set_error_handler([](const httplib::Request& req, httplib::Response& res) {
+        if (!res.body.empty()) return; // Preserve specific JSON errors.
         JObj o;
         o.int_("status", res.status);
         o.str("error", "Request failed");
@@ -74,6 +77,14 @@ int main() {
         JObj o;
         o.str("status", "ok");
         res.set_content(o.str(), "application/json");
+    });
+
+    // Serve the original frontend from the same origin.
+    svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
+        std::ifstream file("frontend/index.html", std::ios::binary);
+        if (!file) { res.status = 404; return; }
+        std::string html((std::istreambuf_iterator<char>(file)), {});
+        res.set_content(html, "text/html; charset=utf-8");
     });
 
     // ---- 9. Роуты ----
